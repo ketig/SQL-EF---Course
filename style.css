@@ -1,0 +1,231 @@
+:root {
+  --bg: #f7f8fb;
+  --fg: #14182b;
+  --mut: #5b6280;
+  --card: #fff;
+  --bd: #e1e4ee;
+  --ac: #4f46e5;
+  --ac2: #06b6d4;
+  --ok: #16a34a;
+  --no: #dc2626;
+  --code: #eef0f7;
+  --kw: #b4237a;
+  --st: #0f7b4f;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1020;
+    --fg: #e8eaf6;
+    --mut: #9aa0c3;
+    --card: #171a31;
+    --bd: #2a2f52;
+    --ac: #818cf8;
+    --code: #0a0c1a;
+    --kw: #f472b6;
+    --st: #4ade80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1020;
+  --fg: #e8eaf6;
+  --mut: #9aa0c3;
+  --card: #171a31;
+  --bd: #2a2f52;
+  --ac: #818cf8;
+  --code: #0a0c1a;
+  --kw: #f472b6;
+  --st: #4ade80;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Noto Sans Georgian", system-ui, sans-serif;
+  line-height: 1.6;
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+  background: var(--card);
+  border-bottom: 1px solid var(--bd);
+}
+header a {
+  color: var(--fg);
+  text-decoration: none;
+  font-weight: 800;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--bd);
+  background: var(--card);
+  color: var(--fg);
+  border-radius: 10px;
+  padding: 6px 14px;
+}
+button:hover {
+  border-color: var(--ac);
+}
+button.p {
+  background: var(--ac);
+  color: #fff;
+  border-color: var(--ac);
+}
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px 60px;
+}
+.hero {
+  padding: 32px 0;
+}
+.hero h1 {
+  font-size: clamp(28px, 5vw, 46px);
+  margin: 0 0 8px;
+  background: linear-gradient(90deg, var(--ac), var(--ac2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero p {
+  color: var(--mut);
+  max-width: 640px;
+}
+h2 {
+  margin-top: 36px;
+}
+.list {
+  display: grid;
+  gap: 10px;
+}
+.lec {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+  padding: 14px 18px;
+}
+.lec:hover {
+  border-color: var(--ac);
+  transform: translateY(-1px);
+}
+.lec b {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lec small {
+  color: var(--mut);
+  display: block;
+}
+.tag {
+  font-size: 12px;
+  border-radius: 99px;
+  padding: 1px 10px;
+  background: var(--code);
+  color: var(--mut);
+}
+.tag.ok {
+  color: var(--ok);
+}
+.bar {
+  height: 6px;
+  background: var(--bd);
+  border-radius: 9px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--ac);
+  width: 0;
+  transition: 0.3s;
+}
+.slide {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 18px;
+  padding: 28px;
+  min-height: 340px;
+}
+.slide h2 {
+  margin-top: 0;
+  color: var(--ac);
+}
+.slide li {
+  margin: 8px 0;
+  font-size: 1.1em;
+}
+pre {
+  background: var(--code);
+  border-radius: 12px;
+  padding: 14px;
+  overflow-x: auto;
+  font-size: 14px;
+  direction: ltr;
+  text-align: left;
+}
+code {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+.k {
+  color: var(--kw);
+  font-weight: 600;
+}
+.s {
+  color: var(--st);
+}
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 14px;
+  gap: 8px;
+}
+.opt {
+  display: block;
+  width: 100%;
+  text-align: start;
+  margin: 8px 0;
+}
+.opt.ok {
+  border-color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 15%, var(--card));
+}
+.opt.no {
+  border-color: var(--no);
+  background: color-mix(in srgb, var(--no) 15%, var(--card));
+}
+.ex {
+  color: var(--mut);
+  margin-top: 10px;
+}
+.crumb {
+  color: var(--mut);
+  text-decoration: none;
+  font-size: 14px;
+}
+:fullscreen body,
+.fs main {
+  max-width: 1200px;
+}
