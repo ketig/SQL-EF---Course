@@ -16,6 +16,7 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
   color-scheme: light;
 }
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0e1020;
@@ -30,6 +31,7 @@
     color-scheme: dark;
   }
 }
+
 :root[data-theme="dark"] {
   --bg: #0e1020;
   --fg: #e8eaf6;
@@ -42,12 +44,15 @@
   --st: #4ade80;
   color-scheme: dark;
 }
+
 * {
   box-sizing: border-box;
 }
+
 html {
   scroll-padding-top: env(safe-area-inset-top, 0px);
 }
+
 body {
   margin: 0;
   background: var(--bg);
@@ -55,6 +60,7 @@ body {
   font-family: "Noto Sans Georgian", system-ui, sans-serif;
   line-height: 1.6;
 }
+
 header {
   position: sticky;
   top: 0;
@@ -66,11 +72,13 @@ header {
   background: var(--card);
   border-bottom: 1px solid var(--bd);
 }
+
 header a {
   color: var(--fg);
   text-decoration: none;
   font-weight: 800;
 }
+
 button {
   font: inherit;
   cursor: pointer;
@@ -80,22 +88,27 @@ button {
   border-radius: 10px;
   padding: 6px 14px;
 }
+
 button:hover {
   border-color: var(--ac);
 }
+
 button.p {
   background: var(--ac);
   color: #fff;
   border-color: var(--ac);
 }
+
 main {
   max-width: 960px;
   margin: 0 auto;
   padding: 24px 16px 60px;
 }
+
 .hero {
   padding: 32px 0;
 }
+
 .hero h1 {
   font-size: clamp(28px, 5vw, 46px);
   margin: 0 0 8px;
@@ -104,17 +117,21 @@ main {
   background-clip: text;
   color: transparent;
 }
+
 .hero p {
   color: var(--mut);
   max-width: 640px;
 }
+
 h2 {
   margin-top: 36px;
 }
+
 .list {
   display: grid;
   gap: 10px;
 }
+
 .lec {
   display: block;
   text-decoration: none;
@@ -124,19 +141,23 @@ h2 {
   border-radius: 14px;
   padding: 14px 18px;
 }
+
 .lec:hover {
   border-color: var(--ac);
   transform: translateY(-1px);
 }
+
 .lec b {
   display: flex;
   justify-content: space-between;
   gap: 8px;
 }
+
 .lec small {
   color: var(--mut);
   display: block;
 }
+
 .tag {
   font-size: 12px;
   border-radius: 99px;
@@ -144,9 +165,11 @@ h2 {
   background: var(--code);
   color: var(--mut);
 }
+
 .tag.ok {
   color: var(--ok);
 }
+
 .bar {
   height: 6px;
   background: var(--bd);
@@ -154,6 +177,7 @@ h2 {
   overflow: hidden;
   margin: 10px 0;
 }
+
 .bar i {
   display: block;
   height: 100%;
@@ -161,6 +185,7 @@ h2 {
   width: 0;
   transition: 0.3s;
 }
+
 .slide {
   background: var(--card);
   border: 1px solid var(--bd);
@@ -168,14 +193,17 @@ h2 {
   padding: 28px;
   min-height: 340px;
 }
+
 .slide h2 {
   margin-top: 0;
   color: var(--ac);
 }
+
 .slide li {
   margin: 8px 0;
   font-size: 1.1em;
 }
+
 pre {
   background: var(--code);
   border-radius: 12px;
@@ -185,16 +213,20 @@ pre {
   direction: ltr;
   text-align: left;
 }
+
 code {
   font-family: ui-monospace, Menlo, Consolas, monospace;
 }
+
 .k {
   color: var(--kw);
   font-weight: 600;
 }
+
 .s {
   color: var(--st);
 }
+
 .nav {
   display: flex;
   justify-content: space-between;
@@ -202,29 +234,106 @@ code {
   margin-top: 14px;
   gap: 8px;
 }
+
 .opt {
   display: block;
   width: 100%;
   text-align: start;
   margin: 8px 0;
 }
+
 .opt.ok {
   border-color: var(--ok);
   background: color-mix(in srgb, var(--ok) 15%, var(--card));
 }
+
 .opt.no {
   border-color: var(--no);
   background: color-mix(in srgb, var(--no) 15%, var(--card));
 }
+
 .ex {
   color: var(--mut);
   margin-top: 10px;
 }
+
+.step {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 10px 0;
+  cursor: pointer;
+}
+
+.step input {
+  margin-top: 8px;
+  accent-color: var(--ac);
+  width: 18px;
+  height: 18px;
+}
+
+.step:has(input:checked) span {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+.tl {
+  margin-inline-end: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ac) !important;
+}
+
+.pick {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.pick input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ac);
+}
+
+.sel {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.dl {
+  float: right;
+}
+
+.doc {
+  max-width: 760px;
+}
+
+@media print {
+  header,
+  .noprint {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  .doc h2,
+  .doc h3 {
+    color: #000;
+  }
+}
+
 .crumb {
   color: var(--mut);
   text-decoration: none;
   font-size: 14px;
 }
+
 :fullscreen body,
 .fs main {
   max-width: 1200px;
