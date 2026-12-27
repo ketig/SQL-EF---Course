@@ -2170,13 +2170,137 @@ const done = () => {
   }
 };
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-const hl = (c) =>
-  esc(c)
-    .replace(
-      /\b(SELECT|TOP|FROM|WHERE|ORDER BY|DESC|CREATE|TABLE|INT|PRIMARY KEY|NOT NULL|NVARCHAR|UPDATE|SET|public|class|override|void|protected|using|new|var|dotnet|add|package|return)\b/g,
-      '<span class="k">$1</span>',
+const CSK = new Set(
+  "public private protected internal class struct interface enum static void override virtual abstract sealed readonly async new var int string decimal bool double float long char object namespace using get set this null true false base partial const out ref in is as typeof default record init required".split(
+    " ",
+  ),
+);
+const CSC = new Set(
+  "if else foreach for while do return try catch finally throw await switch case break continue yield".split(
+    " ",
+  ),
+);
+const SQO = new Set(
+  "AND OR NOT LIKE IN BETWEEN IS EXISTS ANY ALL SOME NULL".split(" "),
+);
+const SQF = new Set(
+  "COUNT SUM AVG MIN MAX GETDATE YEAR MONTH DAY DATEDIFF DATEADD COALESCE ISNULL CAST CONVERT ROUND LEN UPPER LOWER SCOPE_IDENTITY ERROR_MESSAGE RANK ROW_NUMBER OVER OBJECT_ID".split(
+    " ",
+  ),
+);
+const SQK = new Set(
+  "SELECT FROM WHERE GROUP BY ORDER HAVING JOIN INNER LEFT RIGHT FULL OUTER CROSS ON AS DISTINCT TOP INSERT INTO VALUES UPDATE SET DELETE CREATE ALTER DROP TABLE DATABASE INDEX CLUSTERED NONCLUSTERED UNIQUE PRIMARY KEY FOREIGN REFERENCES CONSTRAINT DEFAULT CHECK IDENTITY ADD COLUMN TRUNCATE BEGIN END TRANSACTION TRAN COMMIT ROLLBACK TRY CATCH THROW DECLARE PRINT IF ELSE WHILE CASE WHEN THEN WITH UNION ASC DESC USE GO LOG FILE FILENAME NAME SIZE MAXSIZE FILEGROWTH MODIFY RECOVERY SIMPLE SINGLE_USER MULTI_USER IMMEDIATE AUTO_SHRINK OFF ON INT BIGINT SMALLINT TINYINT BIT DATE DATETIME DATETIME2 TIME DECIMAL NUMERIC FLOAT REAL NVARCHAR VARCHAR NCHAR CHAR TEXT MONEY UNIQUEIDENTIFIER XML FILEGROUP TO PERCENT NOLOCK FOR".split(
+    " ",
+  ),
+);
+const reCS =
+  /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(\$?"(?:[^"\\\n]|\\.)*")|(@{1,2}[A-Za-z_]\w*)|(\b\d+(?:\.\d+)?[mMfFdD]?\b)|([A-Za-z_]\w*)|([\s\S])/g;
+const reSQL =
+  /(--[^\n]*|\/\*[\s\S]*?\*\/)|(N?'(?:[^'\n]|'')*')|(@{1,2}[A-Za-z_]\w*)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)|([\s\S])/g;
+const reSH =
+  /(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*")|(-{1,2}[A-Za-z][\w-]*)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][\w-]*)|([\s\S])/g;
+function lang(c) {
+  if (
+    /^\s*(dotnet |Scaffold-DbContext|Add-Migration|Update-Database)/m.test(c) &&
+    !/\b(public|class|var|await|new)\b/.test(c)
+  )
+    return "sh";
+  if (
+    /\b(public|protected|private|class|namespace|using|var|await|async|new)\b|=>|db\.|mb\./.test(
+      c,
     )
-    .replace(/"[^"]*"/g, (m) => '<span class="s">' + m + "</span>");
+  )
+    return "cs";
+  return "sql";
+}
+function hl(c, lg) {
+  const re = lg === "sql" ? reSQL : lg === "sh" ? reSH : reCS;
+  re.lastIndex = 0;
+  let o = "",
+    m,
+    prev = "",
+    pe = 0;
+  const sp = (k, t) => '<span class="t-' + k + '">' + esc(t) + "</span>";
+  while ((m = re.exec(c))) {
+    const t = m[0];
+    if (m[1]) o += sp("cm", t);
+    else if (m[2]) o += sp("st", t);
+    else if (m[3]) o += sp("va", t);
+    else if (m[4]) o += sp("nu", t);
+    else if (m[5]) {
+      let k = "";
+      const nx = c[m.index + t.length],
+        pv = c[m.index - 1];
+      if (lg === "sql") {
+        const u = t.toUpperCase();
+        k = SQO.has(u) ? "op" : SQF.has(u) ? "fn" : SQK.has(u) ? "kw" : "";
+      } else if (lg === "sh") {
+        k =
+          /^(dotnet|ef|Scaffold-DbContext|Add-Migration|Update-Database|Remove-Migration|Script-Migration)$/.test(
+            t,
+          )
+            ? "me"
+            : "";
+      } else {
+        if (CSC.has(t)) k = "ctl";
+        else if (CSK.has(t)) k = "kw";
+        else if (/^[A-Z]/.test(t)) {
+          const pc = c.slice(0, m.index).trimEnd().slice(-1),
+            adj = /^[\s>?\]\[]*$/.test(c.slice(pe, m.index)) && prev;
+          if (nx === "(") k = prev === "new" ? "ty" : "me";
+          else if (pv === ".") k = "va";
+          else if (pc === ":" || pc === "<" || pc === "," || pc === "[")
+            k = "ty";
+          else if (
+            adj &&
+            (/^(int|string|decimal|bool|double|float|long|char|object|var)$/.test(
+              prev,
+            ) ||
+              /^[A-Z]/.test(prev))
+          )
+            k = "va";
+          else k = "ty";
+        } else k = "va";
+      }
+      o += k ? sp(k, t) : esc(t);
+      prev = t;
+      pe = m.index + t.length;
+    } else o += esc(t);
+  }
+  return o;
+}
+function codeBlock(c) {
+  const lg = lang(c),
+    nm = { cs: "Program.cs", sql: "SQLQuery1.sql", sh: "Terminal" }[lg];
+  return (
+    '<div class="code ' +
+    lg +
+    '"><div class="ct">' +
+    nm +
+    "</div><pre><code>" +
+    hl(c, lg)
+      .split("\n")
+      .map((l) => '<span class="l">' + l + "</span>")
+      .join("") +
+    "</code></pre></div>"
+  );
+}
+let pvNext = false;
+function fallback(list) {
+  const ids = allTasks()
+    .filter((t) => list.some((x) => x.h === t.h && x.lec === t.lec))
+    .map((t) => t.id);
+  sel = new Set(ids);
+  toast(
+    "პირდაპირი ჩამოტვირთვა ამ რეჟიმში მიუწვდომელია — იხსნება დასაბეჭდი ვერსია (Export → PDF)",
+  );
+  pv = true;
+  if (location.hash === "#tasks") tasks();
+  else {
+    pvNext = true;
+    location.hash = "#tasks";
+  }
+}
 const all = SYL.flatMap((s) => s.items);
 function theme(t) {
   document.documentElement.dataset.theme = t;
@@ -2220,7 +2344,7 @@ function lecture(id) {
       const q = s.q;
       body = `<div class="slide"><h2>ქვიზი</h2><p><b>${q.q}</b></p>${q.o.map((o, k) => `<button class="opt" data-k="${k}">${o}</button>`).join("")}<div class="ex" id="ex"></div></div>`;
     } else
-      body = `<div class="slide"><h2>${s.h}</h2><ul>${s.b.map((x) => `<li>${x}</li>`).join("")}</ul>${s.c ? `<pre><code>${hl(s.c)}</code></pre>` : ""}</div>`;
+      body = `<div class="slide"><h2>${s.h}</h2><ul>${s.b.map((x) => `<li>${x}</li>`).join("")}</ul>${s.c ? codeBlock(s.c) : ""}</div>`;
     app.innerHTML = `<a class="crumb" href="#home">← სილაბუსი</a><h3>${l.t}</h3><div class="bar"><i style="width:${((i + 1) / n) * 100}%"></i></div>${body}<div class="nav"><button id="pv" ${i ? "" : "disabled"}>← წინა</button><small>${i + 1} / ${n}</small>${i < n - 1 ? '<button class="p" id="nxt">შემდეგი →</button>' : `<button class="p" id="fin">დასრულება ✓</button>`}<button id="fs">⛶</button></div>`;
     $("#pv").onclick = () => {
       i--;
@@ -2324,7 +2448,7 @@ async function saveWord(list, name) {
   }
   const d = window.claude ? await claude.use("downloads") : null;
   if (!d) {
-    toast("ჩამოტვირთვა ამ რეჟიმში მიუწვდომელია");
+    fallback(list);
     return;
   }
   const H = (t, sz) =>
@@ -2415,7 +2539,11 @@ function tasks() {
 function route() {
   window.onkey = null;
   const h = location.hash.slice(1) || "home";
-  h === "home" ? home() : h === "tasks" ? ((pv = false), tasks()) : lecture(h);
+  h === "home"
+    ? home()
+    : h === "tasks"
+      ? ((pv = pvNext), (pvNext = false), tasks())
+      : lecture(h);
   scrollTo(0, 0);
 }
 addEventListener("hashchange", route);
