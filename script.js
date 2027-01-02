@@ -991,7 +991,7 @@ mb.Entity<Hall>().HasData(new Hall { Id = 1, HallNumber = 1, TotalSeats = 80 });
     b: [
       "აღწერითი სახელები",
       "მიგრაციები შეინახე Git-ში",
-      "მუდმივად გააშვე development-ში; უკვე გაზიარებულ მიგრაციის ფაილებს ხელს ნუ შეახებ",
+      "მუდმივად გაუშვი development-ში; უკვე გაზიარებულ მიგრაციის ფაილებს ხელს ნუ შეახებ",
       "დესტრუქციული ცვლილებების წინ backup",
       "Production-ში გამოიყენე SQL script ან CI/CD, არა ხელით Update-Database",
     ],
@@ -1017,11 +1017,11 @@ mb.Entity<Hall>().HasData(new Hall { Id = 1, HallNumber = 1, TotalSeats = 80 });
     ),
   },
   TK("კლასში", "მიგრაციები CinemaBookingSystem-ზე", [
-    "თუ მიგრაცია ჯერ არ გაქვს, შეიქმენი <code>InitialCreate</code> და გაიშვი <code>database update</code>",
+    "თუ მიგრაცია ჯერ არ გაქვს, შექმენი <code>InitialCreate</code> და გაუშვი <code>database update</code>",
     "დაამატე <code>Movie.CreatedAt</code> → მიგრაცია <code>AddMovieCreatedAt</code> → update; გადახედე Up/Down",
     "დაამატე სვეტი <code>Country</code> და მიგრაციაში <code>migrationBuilder.Sql</code>-ით შეავსე არსებული ჩანაწერები",
     "დაამატე ახალი seed (HasData) და მიგრაცია სახელით <code>SeedMoreMovies</code>",
-    "დაბრუნდი ბაზა <code>InitialCreate</code>-მდე, შემდეგ კვლავ გაიშვი <code>database update</code>",
+    "დააბრუნე ბაზა <code>InitialCreate</code>-მდე, შემდეგ კვლავ გაუშვი <code>database update</code>",
     "დააგენერირე SQL სკრიპტი: <code>dotnet ef migrations script</code>",
   ]),
   TK("საშინაო", "მიგრაციები რესტორნის სისტემაში", [
@@ -1345,7 +1345,7 @@ ALTER DATABASE StudentDB MODIFY FILE (NAME = 'StudentDB', SIZE = 200MB);`,
   },
   TK("კლასში", "SQL Server-ის დაყენება და StudentDB", [
     "დააინსტალირე <b>SQL Server Developer Edition</b> (Windows-ზე)",
-    "დააინსტალირე <b>SQL Server Management Studio (SSMS)</b> და დაეშვი კავშირი",
+    "დააინსტალირე <b>SQL Server Management Studio (SSMS)</b> და დაამყარე კავშირი",
     "შექმენი ბაზა <b>StudentDB</b> ორივე გზით: SSMS-ით და T-SQL-ით (სხვადასხვა სახელებით)",
     "მოძებნე .mdf და .ldf ფაილები დისკზე",
     "შეაცვალე Recovery model და შეამოწმე AUTO_SHRINK = OFF",
@@ -1361,8 +1361,8 @@ ALTER DATABASE StudentDB MODIFY FILE (NAME = 'StudentDB', SIZE = 200MB);`,
     "<b>ჩასაბარებელი 1:</b> Entity-Relationship დიაგრამა",
     "<b>2:</b> ცხრილების სტრუქტურები მონაცემთა ტიპებით",
     "<b>3:</b> Primary და Foreign Key ურთიერთობები",
-    "<b>4:</b> CREATE TABLE მაგალითები (სურვილისამებრ ერთი ცხრილი ხელით)",
-    "<b>5:</b> შესაძლებელი filegroup ორგანიზაცია (მაგ. შეკვეთების და კატალოგის ცხრილები ცალ-ცალკე) და რატომ",
+    "<b>4:</b> CREATE TABLE ინსტრუქციების მაგალითები (მინ. ორი ცხრილისთვის)",
+    "<b>5:</b> შესაძლო filegroup ორგანიზაცია (მაგ. შეკვეთების და კატალოგის ცხრილები ცალ-ცალკე) და რატომ",
   ]),
 ];
 L.sql2 = [
@@ -1753,11 +1753,11 @@ END CATCH;`,
     "<b>INSERT:</b> დაამატე 3 ახალი პროდუქტი ერთი INSERT-ით (ჯერ მოძებნე არსებული product_title და manufacturer); დაამატე პიროვნება და მისი customer",
     "<b>INSERT ... SELECT:</b> შექმენი customer_backup (SELECT INTO ან CREATE TABLE) და გადაკოპირე მომხმარებლები discount &gt; 5",
     "<b>UPDATE:</b> მწარმოებლის ყველა პროდუქტის ფასი +10% (ჯერ SELECT-ით შეამოწმე); პიროვნების გარეშე მომხმარებლებზე discount განაახლე CASE-ით",
-    "<b>DELETE:</b> წაშალე ტესტ-პიროვნებები (surname = 'Test', name LIKE 'A%'); დაადასტურე წინა SELECT-ით",
+    "<b>DELETE:</b> წაშალე მხოლოდ ის პიროვნება, რომელიც ამ დავალებაში თვითონ დაამატე (WHERE id = ...); წინასწარ შეამოწმე SELECT-ით",
     "<b>DELETE vs TRUNCATE:</b> customer_backup ცხრილზე შეადარე ორივე — რა ხდება IDENTITY-თან",
     "<b>ტრანზაქცია:</b> ერთ ტრანზაქციაში შექმენი customer_order და 2 order_details; გაუშვი ROLLBACK-ით (შეამოწმე SELECT-ით) და შემდეგ COMMIT-ით",
     "<b>TRY...CATCH:</b> დაწერე ტრანზაქცია, რომელიც FK-შეცდომას გამოიწვევს (არასწორი product_id) და ROLLBACK-ით გაუქმდება",
-    "<b>ბონუსი:</b> მრავლობითი პროდუქტის შემოსვლა ერთი შეკვეთით და სწორი რიგით წაშლა (ჯერ order_details)",
+    "<b>ბონუსი:</b> შეკვეთაში რამდენიმე პროდუქტის დამატება და შეკვეთის წაშლა სწორი რიგით (ჯერ order_details)",
   ]),
 ];
 L.sql4 = [
@@ -2119,7 +2119,7 @@ ORDER BY pr.price, pr.id;`,
     ),
   },
   TK("კლასში", "აგრეგაცია და GROUP BY", [
-    "გააშვე განახლებული onlineStore-ის სკრიპტი (ტექნიკის მაღაზია: STEP 1 წაშლის ძველ მონაცემებს, STEP 2 ჩასვამს ახალს)",
+    "გაუშვი განახლებული onlineStore-ის სკრიპტი (ტექნიკის მაღაზია: STEP 1 წაშლის ძველ მონაცემებს, STEP 2 ჩასვამს ახალს)",
     "1. მწარმოებლები პროდუქტების რაოდენობით (manufacturer | product_count), კლებადობით",
     "2. თითოეული discount-ისთვის მომხმარებლების რაოდენობა",
     "3. კატეგორიის მინიმალური, მაქსიმალური, საშუალო ფასი (min_price, max_price, avg_price)",
@@ -2133,7 +2133,7 @@ ORDER BY pr.price, pr.id;`,
     "<b>Outer join:</b> ყველა პროდუქტი — orders_count და units_sold (0 თუ არ გაიყიდა)",
     "<b>Outer join:</b> ყველა სუპერმარკეტი — orders_count და avg_order_value (COALESCE)",
     "<b>Outer join:</b> პიროვნებები contact_count-ით (მხოლოდ &lt; 2)",
-    "<b>Subquery:</b> ფასი საშუალოზე მეტი",
+    "<b>Subquery:</b> პროდუქტები, რომელთა ფასი საშუალოზე მეტია",
     "<b>Subquery:</b> პროდუქტები, რომლებიც არასდროს გაიყიდა (NOT IN და NOT EXISTS — ორივე)",
     "<b>Subquery:</b> მომხმარებლები, რომლებმაც შეიძინეს Smartphones კატეგორიის პროდუქტი (IN ან EXISTS)",
     "<b>Subquery:</b> შეკვეთები, რომლებიც ყველაზე ძვირ პროდუქტს შეიცავს",
@@ -2447,7 +2447,7 @@ async function saveWord(list, name) {
     return;
   }
   const d = window.claude ? await claude.use("downloads") : null;
-  if (!d) {
+  if (window.claude && !d) {
     fallback(list);
     return;
   }
@@ -2489,7 +2489,17 @@ async function saveWord(list, name) {
   );
   try {
     const blob = await z.generateAsync({ type: "blob" });
-    await d.save({ filename: name + ".docx", data: blob });
+    if (d) await d.save({ filename: name + ".docx", data: blob });
+    else {
+      const u = URL.createObjectURL(blob),
+        a = document.createElement("a");
+      a.href = u;
+      a.download = name + ".docx";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 4000);
+    }
   } catch (e) {
     if (!e || e.code !== "declined") toast("ჩამოტვირთვა ვერ მოხერხდა");
   }
